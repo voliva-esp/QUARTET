@@ -6,7 +6,7 @@
 
 import math
 
-from typing import Any, Dict, Optional, Set, Tuple, Union
+from typing import Any, Dict, Optional
 
 
 """
@@ -19,7 +19,7 @@ from typing import Any, Dict, Optional, Set, Tuple, Union
 
     :returns A nested tuple representing the greedy binary contraction path topology (e.g., `((0, 1), (2, 3))`),
              or a single integer if the network contains only one tensor.
-    """
+"""
 def build_greedy_tree(
     network: list,
     dim_dict: Optional[Dict[str, int]] = None,

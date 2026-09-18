@@ -3,6 +3,8 @@ import time
 
 from benchmark.methods import build_naive_linear_tree
 from typing import Any, Dict, Optional, Tuple, Union
+
+from source.method import build_binary_contraction_tree
 from source.utils import build_greedy_tree
 
 """
@@ -137,6 +139,13 @@ def compare_contraction_plans(
     t_greedy = time.perf_counter() - t0
     m_greedy = evaluate_binary_tree(greedy_tree, network, dim_dict, default_dim)
     results["Greedy (Classic)"] = {**m_greedy, "time": t_greedy}
+
+    # ---------------------- QUBO ----------------------
+    t0 = time.perf_counter()
+    qubo_tree = build_binary_contraction_tree(network)
+    t_qubo = time.perf_counter() - t0
+    m_qubo = evaluate_binary_tree(qubo_tree, network, dim_dict, default_dim)
+    results["QUBO (Original)"] = {**m_qubo, "time": t_qubo}
 
     # -------------------- Print Results --------------------
     print(f"\n{'=' * 78}")
