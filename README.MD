@@ -1,1 +1,7 @@
 # QUARTET
+
+## Testing
+
+```bash
+    pytest
+```
