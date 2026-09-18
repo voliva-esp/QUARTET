@@ -1,7 +1,7 @@
 import math
 import time
 
-from benchmark.methods import build_naive_linear_tree
+from benchmark.methods import build_naive_linear_tree, build_cotengra_tree
 from typing import Any, Dict, Optional, Tuple, Union
 
 from source.method import build_binary_contraction_tree
@@ -146,6 +146,13 @@ def compare_contraction_plans(
     t_qubo = time.perf_counter() - t0
     m_qubo = evaluate_binary_tree(qubo_tree, network, dim_dict, default_dim)
     results["QUBO (Original)"] = {**m_qubo, "time": t_qubo}
+
+    # ---------------------- Cotengra ----------------------
+    t0 = time.perf_counter()
+    ctg_tree = build_cotengra_tree(network, dim_dict, default_dim)
+    t_ctg = time.perf_counter() - t0
+    m_ctg = evaluate_binary_tree(ctg_tree, network, dim_dict, default_dim)
+    results["cotengra (HyperOpt)"] = {**m_ctg, "time": t_ctg}
 
     # -------------------- Print Results --------------------
     print(f"\n{'=' * 78}")
