@@ -4,7 +4,8 @@ import time
 from benchmark.methods import build_naive_linear_tree, build_cotengra_tree
 from typing import Any, Dict, Optional, Tuple, Union
 
-from source.method import build_binary_contraction_tree, build_binary_contraction_tree_adap
+from source.method import build_binary_contraction_tree, build_binary_contraction_tree_adap, \
+    build_binary_contraction_tree_ea
 from source.utils import build_greedy_tree
 
 """
@@ -161,6 +162,14 @@ def compare_contraction_plans(
     t_qubo = time.perf_counter() - t0
     m_qubo = evaluate_binary_tree(qubo_tree, network, dim_dict, default_dim)
     results["QUBO (EA + Adap)"] = {**m_qubo, "time": t_qubo}
+
+    # ---------------------- QUBO - EA ----------------------
+    t0 = time.perf_counter()
+    base_threshold = max(min(6, N), N // 3)
+    qubo_tree = build_binary_contraction_tree_ea(network, base_threshold=base_threshold)
+    t_qubo = time.perf_counter() - t0
+    m_qubo = evaluate_binary_tree(qubo_tree, network, dim_dict, default_dim)
+    results["QUBO (EA)"] = {**m_qubo, "time": t_qubo}
 
     # -------------------- Print Results --------------------
     print(f"\n{'=' * 78}")

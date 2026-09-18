@@ -270,3 +270,80 @@ def build_binary_contraction_tree_adap(
     )
 
     return left_tree, right_tree
+
+
+def build_binary_contraction_tree_ea(
+        network: list,
+        node_ids: Optional[List[Any]] = None,
+        base_threshold: int = 6
+) -> Any:
+    """
+    Recursively constructs a binary contraction tree using top-down QUBO
+    min-cut bisection for macroscopic cuts, switching to a fast greedy
+    heuristic for small sub-networks (early stopping).
+
+    Parameters
+    ----------
+    network : list
+        List of index signatures corresponding to each tensor in the network.
+    node_ids : list of int or Any, optional
+        Subset of tensor indices to partition at the current recursion level.
+        Defaults to `None`, which initializes tracking for all tensors (`0` to `N-1`).
+    base_threshold : int, optional
+        Maximum sub-network size to trigger early stopping and switch to
+        greedy local search (default: 6).
+
+    Returns
+    -------
+    tuple or int or Any
+        A nested binary tuple representing the contraction tree topology
+        (e.g., `(((0, 1), 2), (3, 4))`), or a single node identifier if `N == 1`.
+    """
+    if node_ids is None:
+        # Initialize node IDs to map original tensor positions in the network
+        node_ids = list(range(len(network)))
+
+    N = len(node_ids)
+
+    # Base cases: single tensor or a pair of tensors
+    if N == 1:
+        return node_ids[0]
+    if N == 2:
+        return (node_ids[0], node_ids[1])
+
+    # Extract sub-network tensor signatures for the active node subset
+    sub_network = [network[i] for i in node_ids]
+
+    # --- EARLY STOPPING FOR ACCELERATION ---
+    # Instantly solve local subtrees via greedy search without calling the annealer
+    if N <= base_threshold:
+        local_tree = build_greedy_tree(sub_network)
+
+        # Helper function to map relative sub-network leaf indices back to absolute node IDs
+        def map_tree(node: Union[Tuple[Any, Any], int]) -> Any:
+            if isinstance(node, int):
+                return node_ids[node]
+            return (map_tree(node[0]), map_tree(node[1]))
+
+        return map_tree(local_tree)
+
+    # Execute QUBO bisection only for major macroscopic cuts (N > base_threshold)
+    part0_rel, part1_rel = solve_min_cut_partition(
+        sub_network,
+        lambda_cut=1.0,
+        lambda_balance=0.1
+    )
+
+    # Map relative sub-network indices back to original absolute node IDs
+    part0_abs = [node_ids[i] for i in part0_rel]
+    part1_abs = [node_ids[i] for i in part1_rel]
+
+    # Recursively build left and right binary subtrees
+    left_tree = build_binary_contraction_tree_ea(
+        network, node_ids=part0_abs, base_threshold=base_threshold
+    )
+    right_tree = build_binary_contraction_tree_ea(
+        network, node_ids=part1_abs, base_threshold=base_threshold
+    )
+
+    return (left_tree, right_tree)
