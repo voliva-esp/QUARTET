@@ -104,3 +104,35 @@ def build_greedy_tree(
         active_nodes.append(new_node)
 
     return active_nodes[0]
+
+"""
+    Calculates the density of a tensor network hypergraph based on the fraction of tensor pairs that share at least 
+    one index.
+
+    :parameter sub_network: List of index signatures corresponding to each tensor in the network.
+
+    :returns Network density ratio between 0.0 (no connected pairs) and 1.0 (fully connected).
+    """
+def compute_network_density(sub_network: list) -> float:
+    N = len(sub_network)
+
+    # Base case: networks with 0 or 1 tensor have no connections or density
+    if N <= 1:
+        return 0.0
+
+    shared_pairs = set()
+    # Normalize tensor index signatures into sets of clean strings
+    parsed = [
+        {str(idx).strip() for idx in (t if isinstance(t, (list, tuple, set)) else [t])}
+        for t in sub_network
+    ]
+
+    # Identify all pairs of tensors that share at least one index
+    for i in range(N):
+        for j in range(i + 1, N):
+            if parsed[i] & parsed[j]:
+                shared_pairs.add((i, j))
+
+    # Calculate maximum possible pairwise connections in a graph of size N
+    max_edges = N * (N - 1) / 2.0
+    return len(shared_pairs) / max_edges if max_edges > 0 else 0.0
