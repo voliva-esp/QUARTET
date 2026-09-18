@@ -1,7 +1,7 @@
-from typing import Any, List, Union
 import pytest
 
 from source.utils import compute_network_density
+from typing import Any, List
 
 class TestComputeNetworkDensity:
     """
